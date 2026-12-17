@@ -1,0 +1,29 @@
+# Build output (cargo)
+/target
+
+# Backup files from rustfmt
+**/*.rs.bk
+
+# Debug symbols (Windows MSVC)
+*.pdb
+
+# Profiling and coverage output
+*.profraw
+*.profdata
+/coverage/
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local secrets and environment
+.env
+.env.*

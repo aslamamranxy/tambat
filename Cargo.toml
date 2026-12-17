@@ -1,0 +1,4 @@
+[workspace]
+resolver = "3"
+members= ["crates/tambat","crates/tambat-core", "crates/tambatd"]
+
