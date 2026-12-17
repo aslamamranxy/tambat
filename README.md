@@ -43,5 +43,5 @@ for many devices from the start.
 
 ## Docs
 
-- [ROADMAP.md](ROADMAP.md): what to build, in order, and what each step teaches.
+- [ROADMAP.md](ROADMAP.md): milestones, in order.
 - [docs/architecture.md](docs/architecture.md): how the pieces fit together.

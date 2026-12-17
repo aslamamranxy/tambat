@@ -1,189 +1,149 @@
 # Roadmap
 
-Each phase ends with something that works and teaches a few core concepts.
-Finish a phase before starting the next. Tick items off as you go.
+Each milestone ends with something you can use.
 
-Phases 1 to 4 are the core: a tmux-like tool that keeps sessions alive.
-Phases 5 to 7 make it pleasant at the desk. Phases 8 to 11 take it to other
-devices.
-
----
-
-## Phase 0: Ground work
-
-**Learn:** Cargo workspaces, crates, `Result` and `?`, basic error handling.
-
-- [ ] Work through the Rust Book chapters 1–10 (ownership, structs, enums, errors).
-- [ ] Create a Cargo workspace with `tambat-core`, `tambatd` and `tambat` crates.
-- [ ] Set up `cargo fmt`, `cargo clippy` and a first test.
-- [ ] `git init` and push to a public GitHub repo.
-
-**Done when:** `cargo build` builds all three crates and `cargo test` passes.
+- **Core (1–4):** a tmux-like tool that keeps sessions alive.
+- **Desk (5–7):** agent status, a TUI, and sessions that survive restarts.
+- **Anywhere (8–11):** reach your sessions from your phone and other devices.
 
 ---
 
-## Phase 1: One program in a PTY
+## 0. Project setup ✅
 
-**Learn:** what a PTY is, ConPTY on Windows, child processes, threads, reading
-and writing byte streams.
-
-- [ ] Spawn a shell inside a PTY with `portable-pty`.
-- [ ] Copy your keyboard input into it and its output to your screen.
-- [ ] Put your own terminal in raw mode with `crossterm` so keys go through unchanged.
-- [ ] Pass terminal resizes through to the PTY.
-
-**Done when:** `tambat` opens a working shell inside your terminal, and
-`vim` or `claude` runs correctly in it.
+- [x] Cargo workspace: `tambat-core` (library), `tambatd` (daemon), `tambat` (CLI).
+- [x] Formatting, linting and tests in place.
 
 ---
 
-## Phase 2: The daemon keeps it alive
+## 1. A shell in a PTY
 
-**Learn:** `tokio` async, client/server design, local IPC (named pipes or
-localhost TCP), designing a protocol, `serde`.
+- [ ] Run a shell inside a pseudo-terminal (ConPTY on Windows).
+- [ ] Forward keyboard input to it and its output to the screen.
+- [ ] Raw mode, so every key reaches the program unchanged.
+- [ ] Pass terminal resizes through.
 
-- [ ] Move the PTY into a long-running `tambatd` process.
-- [ ] Define the protocol: request and response types in `tambat-core`.
-- [ ] CLI commands: `tambat new`, `tambat ls`, `tambat kill <id>`.
-- [ ] The CLI starts the daemon automatically if it isn't running.
-
-**Done when:** you start a session, close the terminal window, open a new one,
-and `tambat ls` still shows the session running.
+**Done when:** `tambat` opens a working shell, and `vim` or `claude` runs
+correctly in it.
 
 ---
 
-## Phase 3: Remember the screen
+## 2. Sessions outlive the terminal
 
-**Learn:** ANSI escape codes, terminal state, scrollback, ring buffers.
+- [ ] `tambatd` daemon owns the sessions.
+- [ ] Local protocol between the CLI and the daemon.
+- [ ] `tambat new`, `tambat ls`, `tambat kill <id>`.
+- [ ] The CLI starts the daemon automatically.
 
-- [ ] Feed each session's output through a terminal parser (`vt100` crate).
-- [ ] Keep the current screen plus a limited scrollback per session.
-- [ ] `tambat read <id>`: print the session's screen and recent history as plain text.
-- [ ] `tambat send <id> "text"`: type text and press Enter.
+**Done when:** you close the terminal window, open a new one, and
+`tambat ls` still shows the session running.
+
+---
+
+## 3. Read and send without attaching
+
+- [ ] Keep each session's current screen and recent scrollback.
+- [ ] `tambat read <id>`: print the screen and history as plain text.
+- [ ] `tambat send <id> "text"`: type a message and press Enter.
 
 **Done when:** you can check on a running Claude session and answer it
 without attaching.
 
 ---
 
-## Phase 4: Attach and detach
-
-**Learn:** streaming over a connection, redrawing a screen from a snapshot,
-key handling, several clients on one session.
+## 4. Attach and detach
 
 - [ ] `tambat attach <id>`: draw the current screen, then stream live.
 - [ ] A detach key (e.g. `Ctrl+\`) leaves the session running.
-- [ ] Two clients attached at once; decide how terminal size is shared.
-- [ ] A session ending notifies attached clients cleanly.
+- [ ] Several clients on one session, with a clear rule for terminal size.
+- [ ] Clients are told cleanly when a session ends.
 
-**Done when:** you work in a session, detach, reattach from another terminal
-and everything is exactly as you left it.
+**Done when:** you detach, reattach from another terminal, and everything is
+exactly as you left it.
 
-> **Milestone: core complete.** At this point tambat replaces tmux or
-> `hc attach` for your own use. Use it daily from here on.
+> **Milestone: core complete.** tambat replaces tmux for daily use.
 
 ---
 
-## Phase 5: Agent status
+## 5. Agent status
 
-**Learn:** environment variables, Claude Code hooks, event broadcasting
-(`tokio::sync::broadcast`).
-
-- [ ] Give every session a `TAMBAT_SESSION` environment variable.
+- [ ] Every session gets a `TAMBAT_SESSION` environment variable.
 - [ ] `tambat status working|blocked|done|idle` reports the caller's state.
-- [ ] Configure Claude Code hooks to call it.
+- [ ] Claude Code hooks call it.
 - [ ] `tambat ls` shows status; `tambat events` streams changes live.
 
-**Done when:** `tambat ls` shows which Claude session is waiting for you,
-without reading any screen.
+**Done when:** `tambat ls` shows which Claude session is waiting for you.
 
 ---
 
-## Phase 6: The TUI
+## 6. TUI
 
-**Learn:** `ratatui`, layout, rendering a terminal screen inside a widget,
-input focus.
+- [ ] `tambat ui`: session list with status markers.
+- [ ] Live view of the selected session.
+- [ ] Keys to switch, create, rename and kill sessions.
 
-- [ ] `tambat ui`: session list on the left with status markers.
-- [ ] The selected session's live screen on the right.
-- [ ] Keys to switch sessions, create, rename and kill.
-
-**Done when:** you can run a whole working day inside `tambat ui`.
+**Done when:** a whole working day fits inside `tambat ui`.
 
 ---
 
-## Phase 7: Survive restarts
-
-**Learn:** serialising state to disk, process lifetimes, recovery.
+## 7. Survive restarts
 
 - [ ] Save session metadata (name, folder, command) to disk.
-- [ ] After a daemon or machine restart, offer to reopen sessions in their old folders.
-- [ ] Logs to a file, with a `tambat doctor` command for troubleshooting.
+- [ ] After a restart, offer to reopen sessions in their old folders.
+- [ ] Log file and a `tambat doctor` command.
 
 **Done when:** a reboot loses running programs but not your organised sessions.
 
 ---
 
-## Phase 8: The remote API
+## 8. Remote API
 
-**Learn:** `axum`, WebSockets, binding to a specific network interface,
-authentication, versioning a protocol.
-
-- [ ] A WebSocket endpoint that lists sessions, streams events and output.
+- [ ] WebSocket endpoint: list sessions, stream events and output.
 - [ ] Compose mode: send a whole message to a session.
-- [ ] Bind only to the Tailscale address; refuse everything else.
-- [ ] Check the caller's Tailscale identity behind `tailscale serve`.
+- [ ] Listen only on the Tailscale address.
+- [ ] Check the caller's Tailscale identity.
 
-**Done when:** a small test client on your phone's network can list sessions
-and send a message, and nothing outside your Tailscale network can connect.
+**Done when:** a device on your tailnet can list sessions and send a message,
+and nothing outside it can connect.
 
 ---
 
-## Phase 9: The phone client
+## 9. Phone client
 
-**Learn:** a little HTML/JS, `xterm.js`, PWAs (installable web apps).
-
-- [ ] The daemon serves a web page.
-- [ ] Session list with status dots.
-- [ ] Read-only live view of a session, scrolled locally on the phone.
-- [ ] A compose box: type on the phone, send in one go.
-- [ ] One-tap buttons for common answers (yes, no, continue).
-- [ ] Installable to the home screen.
+- [ ] Web page served by the daemon, installable to the home screen.
+- [ ] Session list with status.
+- [ ] Live, read-only session view that scrolls locally.
+- [ ] Compose box: type on the phone, send in one go.
+- [ ] One-tap replies (yes, no, continue).
 
 **Done when:** replying to Claude from your phone feels instant.
 
 ---
 
-## Phase 10: App previews
+## 10. App previews
 
-**Learn:** finding a process's child processes and listening ports on
-Windows, driving `tailscale serve`.
-
-- [ ] Detect ports opened by each session's processes.
+- [ ] Detect ports opened by a session's processes.
 - [ ] Publish them over Tailscale on request.
-- [ ] Show "Open on this device" links in the TUI and phone client.
+- [ ] "Open on this device" links in the TUI and phone client.
 
-**Done when:** you start `npm run dev` in a session and open the real app on
-your phone with one tap.
+**Done when:** you start `npm run dev` and open the real app on your phone
+with one tap.
 
 ---
 
-## Phase 11: Notifications and polish
+## 11. Notifications and release
 
-**Learn:** push notifications (ntfy or Web Push), packaging, releases.
-
-- [ ] Push a notification when a session becomes blocked or done.
-- [ ] Config file (`tambat.toml`) for keys, names and notification settings.
+- [ ] Push notification when a session is blocked or done.
+- [ ] `tambat.toml` config file.
 - [ ] Release builds for Windows, then Linux and macOS.
-- [ ] A good README with screenshots.
 
-**Done when:** you leave your desk and your phone tells you when Claude needs you.
+**Done when:** you leave your desk and your phone tells you when Claude
+needs you.
 
 ---
 
-## Later ideas
+## Later
 
-- Sessions on other machines (a daemon per machine, one client view).
-- Split views inside a session.
+- Sessions on several machines in one view.
+- Split views.
 - Session recording and replay.
-- A native mobile app, if the web client isn't enough.
+- Native mobile app, if the web client isn't enough.
